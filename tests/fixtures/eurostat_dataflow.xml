@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mes:Structure xmlns:mes="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/message"
+               xmlns:str="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/structure"
+               xmlns:com="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/common">
+  <mes:Structures>
+    <str:Dataflows>
+      <str:Dataflow id="nama_10_gdp" agencyID="ESTAT" version="1.0">
+        <com:Name xml:lang="en">GDP and main components (output, expenditure and income)</com:Name>
+        <com:Description xml:lang="en">Gross domestic product (GDP) and main components by output, expenditure and income.</com:Description>
+      </str:Dataflow>
+    </str:Dataflows>
+  </mes:Structures>
+</mes:Structure>

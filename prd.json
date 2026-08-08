@@ -186,8 +186,8 @@
         "Tests pass: 'uv run pytest' exits 0"
       ],
       "priority": 10,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Crash-recovery: a prior iteration wrote the connector + XML fixtures but died before adding the test or updating prd.json; verified green and added tests/test_eurostat_connector.py. SDMX 2.1 XML is parsed to plain dicts BEFORE _normalize_record via private methods (_parse_xml/_localized_text/_parse_dataflow/_parse_dataflows), so no SDMX logic touches base.py and _normalize_record keeps the base dict[str, Any] signature. _localized_text prefers the en xml:lang Name/Description, falling back to the first. RecordNotFoundError comes from an empty-dataflows check on a 200 response (like world_bank), NOT a 404 translation. raw_metadata holds the PARSED dataflow dict (id/name/description), matching the re3data precedent and criterion 6 wording (parsed source payload). Did NOT edit connectors/__init__.py — export surface is US-011. Next: US-011 export public API + cross-connector consistency test."
     },
     {
       "id": "US-011",

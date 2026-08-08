@@ -64,3 +64,10 @@ Done: Added research_connectors/connectors/world_bank_connector.py (WorldBankCon
 Verified: mypy clean, 54 tests passing
 Notes: World Bank has no free-text search on /indicator, so search fetches per_page=max_results and filters by case-insensitive substring of query against name. Unknown ids return HTTP 200 with a single-element error envelope (no element 1), not a 404 — so RecordNotFoundError comes from the empty/absent record-list check, NOT a 404 translation (differs from zenodo/harvard/re3data). source.value -> single-element authors list; url=https://data.worldbank.org/indicator/{id}; file_formats=['json']; doi/license=None; raw_metadata untouched. Did NOT edit connectors/__init__.py (export surface is US-011). Next: US-010 EurostatConnector (SDMX XML; all namespace/Dataflow parsing in private methods on the connector only, no SDMX logic in base.py).
 ---
+
+## US-010 — Implement EurostatConnector
+2026-08-08
+Done: Added tests/test_eurostat_connector.py for the pre-existing research_connectors/connectors/eurostat_connector.py (EurostatConnector, source_name='eurostat'): search_datasets hits the SDMX dataflow/ESTAT/all endpoint, filters by case-insensitive name substring, truncates to max_results; get_dataset_by_id fetches dataflow/ESTAT/{code} and raises RecordNotFoundError on empty; SDMX parsing lives in private methods only; fixtures eurostat_dataflows.xml / eurostat_dataflow.xml / eurostat_empty.xml.
+Verified: mypy clean, 64 tests passing
+Notes: Crash-recovery — connector + fixtures existed from a prior iteration that never wrote the test or updated prd.json. RecordNotFoundError is an empty-dataflows check on HTTP 200 (like world_bank), not a 404 translation. _localized_text prefers en xml:lang. raw_metadata is the parsed dataflow dict per criterion 6. Next: US-011 export public API + cross-connector consistency test.
+---
