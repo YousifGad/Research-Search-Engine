@@ -167,8 +167,8 @@
         "Tests pass: 'uv run pytest' exits 0"
       ],
       "priority": 9,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Added research_connectors/connectors/world_bank_connector.py (WorldBankConnector, source_name='world_bank'). search_datasets GETs /v2/indicator with params format=json/per_page=max_results, unwraps the two-element envelope via _parse_envelope (element 0 pagination, element 1 record list), and filters client-side by case-insensitive substring of query against each indicator name (the indicator endpoint has no free-text search). get_dataset_by_id GETs /v2/indicator/{id}?format=json and raises RecordNotFoundError when the record list is empty OR absent — World Bank returns HTTP 200 with a single-element error envelope (only element 0) for an unknown id, not a 404, so there is no 404-to-RecordNotFoundError translation here (unlike zenodo/harvard/re3data). _normalize_record maps id->source_record_id, name->title, sourceNote->description, source.value->authors (single-element list), topics[].value->subjects, url=https://data.worldbank.org/indicator/{id}, file_formats=['json'], doi=None, license=None, license_verified=False, raw_metadata=untouched dict; KeyError/TypeError wrapped in NormalizationError. Fixtures world_bank_search.json (2 indicators, envelope) + world_bank_indicator.json (single-record envelope); session+rate_limiter mocked, tests offline. Did NOT edit connectors/__init__.py (export surface is US-011). mypy strict clean, 54 tests passing. Next: US-010 EurostatConnector (SDMX XML, namespace handling in private methods only)."
     },
     {
       "id": "US-010",
