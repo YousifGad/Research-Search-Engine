@@ -43,3 +43,10 @@ Done: Added research_connectors/connectors/zenodo_connector.py (ZenodoConnector,
 Verified: mypy clean, 26 tests passing
 Notes: get_dataset_by_id catches the base's 404 APIRequestError and re-raises RecordNotFoundError (base raises 4xx!=429 immediately). source_record_id is str(id) since Zenodo id is an int. license is metadata.license.id raw string. Did NOT edit connectors/__init__.py — public export surface is US-011. Next: US-007 HarvardDataverseConnector (reads data.items; global_id -> both source_record_id and doi).
 ---
+
+## US-007 — Implement HarvardDataverseConnector
+2026-08-08
+Done: Added research_connectors/connectors/harvard_dataverse_connector.py (HarvardDataverseConnector, source_name='harvard_dataverse') with search_datasets (/api/search, q/type=dataset/per_page, reads data.items), get_dataset_by_id (/api/datasets/:persistentId with persistentId param, 404 -> RecordNotFoundError, normalizes response['data']), and full _normalize_record mapping; fixtures harvard_dataverse_search.json + harvard_dataverse_dataset.json and tests/test_harvard_dataverse_connector.py.
+Verified: mypy clean, 35 tests passing
+Notes: global_id supplies BOTH source_record_id and doi (raw source string). license is set to None (criteria specify no license mapping). fileFormats defaults to [] when absent. The real native /api/datasets shape is richer than search items, but the story mandates ONE search-item-keyed _normalize_record, so the get-by-id fixture is shaped to match it. Did NOT edit connectors/__init__.py — export surface is US-011. Next: US-008 Re3dataConnector (XML via xml.etree.ElementTree; sets raw_metadata['record_type']='repository').
+---
