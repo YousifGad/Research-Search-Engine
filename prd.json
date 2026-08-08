@@ -110,8 +110,8 @@
         "Tests pass: 'uv run pytest' exits 0"
       ],
       "priority": 6,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Added research_connectors/connectors/zenodo_connector.py (ZenodoConnector, source_name='zenodo'). search_datasets GETs https://zenodo.org/api/records with params q/size/type=dataset and reads hits.hits; get_dataset_by_id GETs .../records/{id} and translates the base's 404 APIRequestError into RecordNotFoundError. _normalize_record maps all spec fields (id->str(source_record_id), metadata.license.id raw string, files[].type->file_formats), sets license_verified=False, keeps the untouched dict as raw_metadata, and wraps KeyError/TypeError in NormalizationError. Fixtures tests/fixtures/zenodo_record.json + zenodo_search.json; session+rate_limiter mocked so tests are offline. Did NOT touch connectors/__init__.py (that export surface is US-011). mypy strict clean, 26 tests passing."
     },
     {
       "id": "US-007",
