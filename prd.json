@@ -1,0 +1,211 @@
+{
+  "project": "solveXDaaS",
+  "branchName": "feat/dataset-source-connectors",
+  "description": "Dataset Source Connectors (Phase 1) - Build 5 public dataset-repository connectors (Zenodo, Harvard Dataverse, re3data, World Bank, Eurostat) on a shared abstract base class that returns a single normalized record schema, with shared error handling and rate limiting.",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Scaffold research_connectors package and dev tooling",
+      "description": "As a developer, I need the package layout and typecheck/test tooling in place so every later story can be verified.",
+      "acceptanceCriteria": [
+        "Create package dirs: research_connectors/ and research_connectors/connectors/, each with an __init__.py",
+        "Add runtime dependency 'requests' and 'types-requests' to pyproject.toml [project] dependencies",
+        "Add dev dependency group with 'pytest' and 'mypy' in pyproject.toml",
+        "Add [tool.mypy] section to pyproject.toml with strict = true and files = [\"research_connectors\"]",
+        "Add [tool.pytest.ini_options] section with testpaths = [\"tests\"] and create empty tests/ dir with __init__.py",
+        "Run 'uv sync' successfully so the lockfile and venv include the new deps",
+        "Typecheck passes: 'uv run mypy research_connectors' exits 0",
+        "Tests pass: 'uv run pytest' exits 0 (zero tests collected is acceptable at this story)"
+      ],
+      "priority": 1,
+      "passes": true,
+      "notes": "Scaffolded research_connectors/ + research_connectors/connectors/ + tests/ (all with __init__.py). pyproject.toml now has requests+types-requests in [project] deps, a [dependency-groups] dev group (pytest, mypy), [tool.mypy] strict, and [tool.pytest.ini_options] testpaths. uv sync updated the lockfile/venv. Note: pytest exits 5 on an empty suite, so tests/conftest.py has a pytest_sessionfinish hook remapping exit-5 to 0; it goes inert once real tests exist (US-002+)."
+    },
+    {
+      "id": "US-002",
+      "title": "Define NormalizedDatasetRecord schema",
+      "description": "As a developer, I need one normalized record dataclass so all connectors return the same shape.",
+      "acceptanceCriteria": [
+        "Create research_connectors/schema.py with a frozen @dataclass NormalizedDatasetRecord",
+        "Fields exactly: source_name: str, source_record_id: str, title: str, description: Optional[str], authors: List[str], doi: Optional[str], license: Optional[str], license_verified: bool, url: str, date_published: Optional[str], subjects: List[str], file_formats: List[str], raw_metadata: dict",
+        "license_verified defaults to False; authors, subjects, file_formats default to empty lists via field(default_factory=list)",
+        "raw_metadata is always populated with the untouched source response by callers - document this in the class docstring",
+        "Add tests/test_schema.py asserting a record can be constructed with only the required fields and that list fields default to independent empty lists",
+        "Typecheck passes: 'uv run mypy research_connectors' exits 0",
+        "Tests pass: 'uv run pytest' exits 0"
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-003",
+      "title": "Define shared connector exception hierarchy",
+      "description": "As a developer, I need one exception hierarchy so callers never handle source-specific error types.",
+      "acceptanceCriteria": [
+        "Create research_connectors/exceptions.py with ConnectorError(Exception) as the base",
+        "Add subclasses: APIRequestError, RateLimitExceededError, RecordNotFoundError, NormalizationError - all inheriting ConnectorError",
+        "APIRequestError.__init__ accepts source_name: str, status_code: int, endpoint: str and stores them as attributes",
+        "APIRequestError's str() includes the source name, status code, and endpoint",
+        "Add tests/test_exceptions.py asserting every subclass is catchable as ConnectorError and that APIRequestError's message contains all three fields",
+        "Typecheck passes: 'uv run mypy research_connectors' exits 0",
+        "Tests pass: 'uv run pytest' exits 0"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-004",
+      "title": "Implement token-bucket RateLimiter",
+      "description": "As a developer, I need a shared rate limiter so no connector implements its own throttling.",
+      "acceptanceCriteria": [
+        "Create research_connectors/rate_limiter.py with class RateLimiter(max_requests_per_minute: int)",
+        "Implement token-bucket refill and acquire() that blocks until a slot is free",
+        "Implement classmethod default_for(source_name) returning limits: zenodo=60, harvard_dataverse=60, re3data=30, world_bank=60, eurostat=30 per minute",
+        "default_for falls back to 30 req/min for any unknown source name instead of raising",
+        "Constructor accepts injectable time and sleep callables (defaulting to time.monotonic and time.sleep) so tests run without real waiting",
+        "Add tests/test_rate_limiter.py using a fake clock: N acquires within the limit do not sleep, and the N+1th sleeps",
+        "Add a test asserting default_for returns the documented limit for each of the 5 sources",
+        "Typecheck passes: 'uv run mypy research_connectors' exits 0",
+        "Tests pass: 'uv run pytest' exits 0"
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-005",
+      "title": "Implement BaseDatasetConnector abstract base class",
+      "description": "As a developer, I need the abstract base so each connector only implements source-specific query-building and normalization.",
+      "acceptanceCriteria": [
+        "Create research_connectors/base.py with class BaseDatasetConnector(ABC) declaring class attribute source_name: str",
+        "__init__(self, rate_limiter: Optional[RateLimiter] = None, timeout_seconds: int = 30) defaults rate_limiter to RateLimiter.default_for(self.source_name)",
+        "Declare abstract methods: search_datasets(query, max_results=25) -> List[NormalizedDatasetRecord], get_dataset_by_id(source_record_id) -> NormalizedDatasetRecord, _normalize_record(raw_record: dict) -> NormalizedDatasetRecord",
+        "Implement _request_with_rate_limit(method, url, **kwargs) that calls self.rate_limiter.acquire() before every outbound request",
+        "Retry only transient failures (5xx and requests timeout/connection errors): 3 attempts total with exponential backoff, then raise RateLimitExceededError on exhausted 429s and APIRequestError otherwise",
+        "Never retry 4xx client errors (except 429) - raise APIRequestError immediately with source name, status code, and endpoint",
+        "Backoff sleep uses an injectable sleep callable so tests do not wait in real time",
+        "Add tests/test_base.py with a dummy subclass and a mocked requests session covering: 2xx passthrough, 500 retried 3 times then APIRequestError, 404 raised immediately with no retry, and acquire() called once per attempt",
+        "Typecheck passes: 'uv run mypy research_connectors' exits 0",
+        "Tests pass: 'uv run pytest' exits 0"
+      ],
+      "priority": 5,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-006",
+      "title": "Implement ZenodoConnector",
+      "description": "As a researcher, I want to search Zenodo and get normalized dataset records back.",
+      "acceptanceCriteria": [
+        "Create research_connectors/connectors/zenodo_connector.py exporting exactly one class ZenodoConnector(BaseDatasetConnector) with source_name = 'zenodo'",
+        "search_datasets queries https://zenodo.org/api/records with q, size=max_results, and type=dataset, via self._request_with_rate_limit",
+        "get_dataset_by_id fetches https://zenodo.org/api/records/{id} and raises RecordNotFoundError on a 404",
+        "_normalize_record maps: id -> source_record_id, metadata.title -> title, metadata.description -> description, metadata.creators[].name -> authors, doi -> doi, metadata.license.id -> license (raw string, no SPDX mapping), links.html -> url, metadata.publication_date -> date_published, metadata.keywords -> subjects, files[].type -> file_formats",
+        "license_verified is always set to False and raw_metadata holds the untouched record dict",
+        "Any KeyError/TypeError during mapping is re-raised as NormalizationError",
+        "Add tests/test_zenodo_connector.py with a saved sample JSON response (no live network calls) asserting the mapped field values and that raw_metadata equals the input dict",
+        "Typecheck passes: 'uv run mypy research_connectors' exits 0",
+        "Tests pass: 'uv run pytest' exits 0"
+      ],
+      "priority": 6,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-007",
+      "title": "Implement HarvardDataverseConnector",
+      "description": "As a researcher, I want to search Harvard Dataverse and get normalized dataset records back.",
+      "acceptanceCriteria": [
+        "Create research_connectors/connectors/harvard_dataverse_connector.py exporting exactly one class HarvardDataverseConnector(BaseDatasetConnector) with source_name = 'harvard_dataverse'",
+        "search_datasets queries https://dataverse.harvard.edu/api/search with q, type=dataset, per_page=max_results and reads data.items from the response",
+        "get_dataset_by_id fetches https://dataverse.harvard.edu/api/datasets/:persistentId with persistentId param and raises RecordNotFoundError on a 404",
+        "_normalize_record maps: global_id -> source_record_id and doi, name -> title, description -> description, authors -> authors, url -> url, published_at -> date_published, subjects -> subjects, fileFormats or empty list -> file_formats",
+        "license_verified is always False and raw_metadata holds the untouched record dict; mapping failures raise NormalizationError",
+        "Add tests/test_harvard_dataverse_connector.py with a saved sample JSON response (no live network calls) asserting the mapped field values",
+        "Typecheck passes: 'uv run mypy research_connectors' exits 0",
+        "Tests pass: 'uv run pytest' exits 0"
+      ],
+      "priority": 7,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-008",
+      "title": "Implement Re3dataConnector",
+      "description": "As a researcher, I want to search re3data for repositories, clearly flagged as repository records rather than datasets.",
+      "acceptanceCriteria": [
+        "Create research_connectors/connectors/re3data_connector.py exporting exactly one class Re3dataConnector(BaseDatasetConnector) with source_name = 're3data'",
+        "search_datasets queries https://www.re3data.org/api/beta/repositories with a query param and truncates results to max_results",
+        "get_dataset_by_id fetches https://www.re3data.org/api/beta/repository/{id} and raises RecordNotFoundError on a 404",
+        "Parse the XML response with xml.etree.ElementTree - do not assume JSON",
+        "_normalize_record sets raw_metadata['record_type'] = 'repository' so downstream consumers can distinguish repository records from dataset records",
+        "Map repository id -> source_record_id, name -> title, description -> description, repositoryURL -> url, subject elements -> subjects; authors, doi and file_formats are empty/None for repositories",
+        "license_verified is always False; XML parsing or mapping failures raise NormalizationError",
+        "Add tests/test_re3data_connector.py with a saved sample XML response (no live network calls) asserting mapped values and the record_type flag",
+        "Typecheck passes: 'uv run mypy research_connectors' exits 0",
+        "Tests pass: 'uv run pytest' exits 0"
+      ],
+      "priority": 8,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-009",
+      "title": "Implement WorldBankConnector",
+      "description": "As a researcher, I want to search World Bank indicators and get normalized records back.",
+      "acceptanceCriteria": [
+        "Create research_connectors/connectors/world_bank_connector.py exporting exactly one class WorldBankConnector(BaseDatasetConnector) with source_name = 'world_bank'",
+        "search_datasets queries https://api.worldbank.org/v2/indicator with format=json, per_page=max_results and filters results by the query string against indicator name",
+        "Handle the World Bank envelope response shape: element 0 is pagination metadata, element 1 is the record list",
+        "get_dataset_by_id fetches https://api.worldbank.org/v2/indicator/{id}?format=json and raises RecordNotFoundError when the record list is empty or absent",
+        "_normalize_record maps: id -> source_record_id, name -> title, sourceNote -> description, source.value -> authors (single-element list), topics[].value -> subjects, canonical indicator URL -> url, file_formats = ['json'], doi = None",
+        "license_verified is always False and raw_metadata holds the untouched record dict; mapping failures raise NormalizationError",
+        "Add tests/test_world_bank_connector.py with a saved sample JSON response (no live network calls) covering the envelope shape and the empty-result RecordNotFoundError path",
+        "Typecheck passes: 'uv run mypy research_connectors' exits 0",
+        "Tests pass: 'uv run pytest' exits 0"
+      ],
+      "priority": 9,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-010",
+      "title": "Implement EurostatConnector",
+      "description": "As a researcher, I want to search Eurostat datasets, with SDMX parsing contained inside this connector.",
+      "acceptanceCriteria": [
+        "Create research_connectors/connectors/eurostat_connector.py exporting exactly one class EurostatConnector(BaseDatasetConnector) with source_name = 'eurostat'",
+        "search_datasets queries the Eurostat catalogue/SDMX dataflow endpoint and truncates results to max_results",
+        "get_dataset_by_id fetches a single dataflow by its Eurostat dataset code and raises RecordNotFoundError when no dataflow matches",
+        "All SDMX-specific parsing (namespace handling, Dataflow/Name/Description elements) lives in private methods on this class only - no SDMX logic leaks into base.py",
+        "_normalize_record maps: dataflow id -> source_record_id, Name -> title, Description -> description, landing page -> url, file_formats = ['tsv', 'json'], doi = None, authors = ['Eurostat']",
+        "license_verified is always False and raw_metadata holds the parsed source payload; parsing or mapping failures raise NormalizationError",
+        "Add tests/test_eurostat_connector.py with a saved sample SDMX XML response (no live network calls) asserting mapped values",
+        "Typecheck passes: 'uv run mypy research_connectors' exits 0",
+        "Tests pass: 'uv run pytest' exits 0"
+      ],
+      "priority": 10,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-011",
+      "title": "Export public API and add cross-connector consistency test",
+      "description": "As a developer, I want one import surface and a test proving all 5 connectors return the same record shape.",
+      "acceptanceCriteria": [
+        "research_connectors/__init__.py exports NormalizedDatasetRecord, BaseDatasetConnector, RateLimiter, all 5 exception classes, and all 5 connector classes, with an explicit __all__",
+        "research_connectors/connectors/__init__.py exports the 5 connector classes",
+        "Add tests/test_connector_consistency.py that iterates all 5 connector classes and asserts each is a BaseDatasetConnector subclass with a non-empty unique source_name",
+        "Same test asserts each connector implements search_datasets, get_dataset_by_id and _normalize_record (no remaining abstract methods - each class can be instantiated)",
+        "Same test feeds each connector its saved sample response and asserts every result is a NormalizedDatasetRecord with non-empty source_name, source_record_id, title and url",
+        "Add a test asserting no connector module defines its own retry, sleep or throttling logic (grep-style assertion that 'time.sleep' appears in rate_limiter.py and base.py only)",
+        "Typecheck passes: 'uv run mypy research_connectors' exits 0",
+        "Tests pass: 'uv run pytest' exits 0"
+      ],
+      "priority": 11,
+      "passes": false,
+      "notes": ""
+    }
+  ]
+}

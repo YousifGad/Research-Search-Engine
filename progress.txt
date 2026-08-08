@@ -1,0 +1,10 @@
+# Ralph Progress Log
+Started: Sat Aug  8 17:53:35 EEST 2026
+---
+
+## US-001 — Scaffold research_connectors package and dev tooling
+2026-08-08
+Done: Created research_connectors/, research_connectors/connectors/, tests/ (each with __init__.py); added requests+types-requests deps, dev group (pytest, mypy), [tool.mypy] strict, [tool.pytest.ini_options] testpaths; ran uv sync.
+Verified: mypy clean, 0 tests collected (empty suite acceptable)
+Notes: pytest exits 5 on an empty suite; tests/conftest.py remaps exit-5 -> 0 via pytest_sessionfinish. Inert once real tests exist (US-002+). types-requests placed in [project] deps per story criterion (unusual but as specified).
+---

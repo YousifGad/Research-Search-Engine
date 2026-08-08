@@ -1,0 +1,23 @@
+[project]
+name = "solvexdaas"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "requests",
+    "types-requests",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "mypy",
+]
+
+[tool.mypy]
+strict = true
+files = ["research_connectors"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
