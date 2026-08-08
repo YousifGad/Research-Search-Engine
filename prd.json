@@ -35,8 +35,8 @@
         "Tests pass: 'uv run pytest' exits 0"
       ],
       "priority": 2,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Added research_connectors/schema.py with a frozen NormalizedDatasetRecord dataclass (all 13 fields in spec order) plus tests/test_schema.py. Two deviations required by mypy strict: (1) raw_metadata is typed dict[str, Any] not bare dict, since strict's disallow-any-generics rejects an unparametrized dict; (2) the dataclass is kw_only=True so the spec field order (defaulted license_verified/authors/subjects/file_formats interleaved with required url/date_published/raw_metadata) is preserved without reordering. Callers must construct records with keyword args."
     },
     {
       "id": "US-003",
