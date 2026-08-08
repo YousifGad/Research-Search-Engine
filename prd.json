@@ -71,8 +71,8 @@
         "Tests pass: 'uv run pytest' exits 0"
       ],
       "priority": 4,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Added research_connectors/rate_limiter.py: token bucket starting full at max_requests_per_minute, refilling at max/60 tokens/sec. acquire() consumes a token and blocks via a while-loop calling sleep_func until _refill() makes one available; default_for() maps the 5 sources (zenodo/harvard_dataverse/world_bank=60, re3data/eurostat=30) and falls back to 30 for unknown names. time_func/sleep_func are injectable (default time.monotonic/time.sleep); tests use a FakeClock whose sleep advances its own clock so the acquire loop terminates without real waiting. mypy strict clean, 12 tests passing."
     },
     {
       "id": "US-005",

@@ -22,3 +22,10 @@ Done: Added research_connectors/exceptions.py (ConnectorError base + APIRequestE
 Verified: mypy clean, 8 tests passing
 Notes: APIRequestError(source_name, status_code, endpoint) stores all three as attributes and its str() includes all three; other subclasses take a plain message. Ready for US-004 (RateLimiter).
 ---
+
+## US-004 — Implement token-bucket RateLimiter
+2026-08-08
+Done: Added research_connectors/rate_limiter.py (token bucket, capacity=max_requests_per_minute, refill=max/60 per sec; acquire() blocks via while-loop+sleep_func until a token refills; default_for() with the 5 source limits + 30 fallback) and tests/test_rate_limiter.py.
+Verified: mypy clean, 12 tests passing
+Notes: time_func/sleep_func are injectable (default time.monotonic/time.sleep); the test FakeClock's sleep advances its own clock so acquire's refill loop terminates. max_requests_per_minute is stored as a public attr so default_for tests can assert the limit. Ready for US-005 (BaseDatasetConnector), which should build rate_limiter default via RateLimiter.default_for(self.source_name).
+---
