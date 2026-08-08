@@ -52,8 +52,8 @@
         "Tests pass: 'uv run pytest' exits 0"
       ],
       "priority": 3,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Added research_connectors/exceptions.py with ConnectorError base and four subclasses (APIRequestError, RateLimitExceededError, RecordNotFoundError, NormalizationError). APIRequestError.__init__(source_name, status_code, endpoint) stores each as an attribute and builds a str() containing all three. tests/test_exceptions.py covers catchability-as-ConnectorError for every subclass plus the three-field message. mypy strict clean, 8 tests passing."
     },
     {
       "id": "US-004",

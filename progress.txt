@@ -15,3 +15,10 @@ Done: Added research_connectors/schema.py (frozen, kw_only NormalizedDatasetReco
 Verified: mypy clean, 2 tests passing
 Notes: raw_metadata typed dict[str, Any] (bare dict fails mypy strict disallow-any-generics); dataclass is kw_only=True to keep spec field order despite interleaved defaults, so records must be built with keyword args.
 ---
+
+## US-003 — Define shared connector exception hierarchy
+2026-08-08
+Done: Added research_connectors/exceptions.py (ConnectorError base + APIRequestError/RateLimitExceededError/RecordNotFoundError/NormalizationError) and tests/test_exceptions.py.
+Verified: mypy clean, 8 tests passing
+Notes: APIRequestError(source_name, status_code, endpoint) stores all three as attributes and its str() includes all three; other subclasses take a plain message. Ready for US-004 (RateLimiter).
+---
