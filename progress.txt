@@ -71,3 +71,10 @@ Done: Added tests/test_eurostat_connector.py for the pre-existing research_conne
 Verified: mypy clean, 64 tests passing
 Notes: Crash-recovery — connector + fixtures existed from a prior iteration that never wrote the test or updated prd.json. RecordNotFoundError is an empty-dataflows check on HTTP 200 (like world_bank), not a 404 translation. _localized_text prefers en xml:lang. raw_metadata is the parsed dataflow dict per criterion 6. Next: US-011 export public API + cross-connector consistency test.
 ---
+
+## US-011 — Export public API and add cross-connector consistency test
+2026-08-08
+Done: research_connectors/__init__.py exports 13 names (schema, base, RateLimiter, 5 exceptions, 5 connectors) via explicit __all__; connectors/__init__.py exports the 5 connector classes; added tests/test_connector_consistency.py.
+Verified: mypy clean (11 files), 76 tests passing
+Notes: Consistency test imports connectors THROUGH the top-level package to exercise the export surface. It checks subclass/unique-source_name, empty __abstractmethods__ + instantiation, and feeds each connector its saved SEARCH fixture (mocked response exposes the fixture as both .content bytes and .json()) asserting well-formed NormalizedDatasetRecords. Search uses query='' so it passes world_bank's/eurostat's client-side name filters. The 'time.sleep' guard rglobs research_connectors/*.py and asserts the containing set == {base.py, rate_limiter.py}. This is the final story — all 11 now pass; PRD complete.
+---

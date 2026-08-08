@@ -204,8 +204,8 @@
         "Tests pass: 'uv run pytest' exits 0"
       ],
       "priority": 11,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "research_connectors/__init__.py exports 13 names via explicit __all__ (NormalizedDatasetRecord, BaseDatasetConnector, RateLimiter, all 5 exceptions incl. ConnectorError base, all 5 connectors); connectors/__init__.py exports the 5 connector classes. tests/test_connector_consistency.py imports the connectors through the top-level package (exercising the export surface): one test loops all 5 classes asserting BaseDatasetConnector subclass + non-empty unique source_name; a parametrized test asserts __abstractmethods__ is empty and each class instantiates; a parametrized test feeds each its saved SEARCH fixture (via a mocked session response exposing the fixture as both .content bytes and .json()) and asserts every result is a NormalizedDatasetRecord with non-empty source_name/source_record_id/title/url; a final test rglobs research_connectors/*.py and asserts the set of files containing 'time.sleep' is exactly {base.py, rate_limiter.py}. Decision: consistency search uses query='' so it passes world_bank's and eurostat's client-side name filters and returns the full fixture. mypy strict clean (11 files), 76 tests passing. PRD COMPLETE."
     }
   ]
 }
