@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<repository>
+  <id>r3d100010468</id>
+  <name>Zenodo</name>
+  <description>Zenodo is a general-purpose open-access repository operated by CERN that allows researchers to deposit datasets, software, and publications.</description>
+  <repositoryURL>https://zenodo.org/</repositoryURL>
+  <subject>2 Life Sciences</subject>
+  <subject>4 Natural Sciences</subject>
+</repository>

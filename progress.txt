@@ -50,3 +50,10 @@ Done: Added research_connectors/connectors/harvard_dataverse_connector.py (Harva
 Verified: mypy clean, 35 tests passing
 Notes: global_id supplies BOTH source_record_id and doi (raw source string). license is set to None (criteria specify no license mapping). fileFormats defaults to [] when absent. The real native /api/datasets shape is richer than search items, but the story mandates ONE search-item-keyed _normalize_record, so the get-by-id fixture is shaped to match it. Did NOT edit connectors/__init__.py — export surface is US-011. Next: US-008 Re3dataConnector (XML via xml.etree.ElementTree; sets raw_metadata['record_type']='repository').
 ---
+
+## US-008 — Implement Re3dataConnector
+2026-08-08
+Done: Added research_connectors/connectors/re3data_connector.py (Re3dataConnector, source_name='re3data') with search_datasets (/api/beta/repositories, query param, truncated to max_results), get_dataset_by_id (/api/beta/repository/{id}, 404 -> RecordNotFoundError), XML parsing via xml.etree.ElementTree into plain dicts, and _normalize_record; fixtures re3data_repositories.xml + re3data_repository.xml and tests/test_re3data_connector.py.
+Verified: mypy clean, 44 tests passing
+Notes: This entry + commit are crash-recovery — a prior iteration wrote the code and set prd.json US-008 passes:true but died before logging/committing; verified green and committed as-is. XML is parsed to a dict BEFORE _normalize_record, so _normalize_record keeps the base's dict[str, Any] signature (no Liskov issue, contra the US-005 heads-up). raw_metadata is the PARSED dict (+record_type='repository'), not the untouched XML string, because criterion 5 requires it to be subscriptable — the story wins over the global 'untouched payload' rule per CLAUDE.md. Fixtures use simple element names (id/name/description/repositoryURL/subject) matching criteria wording, not re3data's real namespaced schema. Did NOT edit connectors/__init__.py (export surface is US-011). Next: US-009 WorldBankConnector (JSON envelope: element 0 = pagination, element 1 = record list).
+---

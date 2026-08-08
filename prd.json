@@ -148,8 +148,8 @@
         "Tests pass: 'uv run pytest' exits 0"
       ],
       "priority": 8,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Added research_connectors/connectors/re3data_connector.py (Re3dataConnector, source_name='re3data'). search_datasets GETs /api/beta/repositories with params={'query': query} and truncates parsed repositories to max_results; get_dataset_by_id GETs /api/beta/repository/{id} and translates the base's 404 APIRequestError into RecordNotFoundError. XML is parsed with xml.etree.ElementTree on response.content (bytes, so the <?xml encoding?> declaration parses without the str-encoding ValueError) into a plain dict BEFORE _normalize_record, so _normalize_record keeps the base's dict[str, Any] signature and there is no Liskov/type issue (contra the US-005 heads-up). _normalize_record sets raw_metadata['record_type']='repository', maps id/name/description/repositoryURL/subjects, and leaves authors=[]/doi=None/file_formats=[] for repositories; ET.ParseError and KeyError/TypeError both raise NormalizationError. Fixtures re3data_repositories.xml (a <list> of <repository>) + re3data_repository.xml (single <repository> root); session+rate_limiter mocked, tests offline. Deviations/decisions: (1) fixtures use simple element names (id/name/description/repositoryURL/subject) matching the criteria wording rather than re3data's real namespaced schema-2-2 — namespace handling is explicitly the eurostat (US-010) SDMX criterion, not re3data's; (2) raw_metadata is the PARSED dict (+record_type), not the untouched XML string, because criterion 5 requires raw_metadata to be a subscriptable dict — a conflict with the global 'raw_metadata holds untouched payload' rule that the story wins per CLAUDE.md. Did NOT touch connectors/__init__.py (export surface is US-011). mypy strict clean, 44 tests passing. Next: US-009 WorldBankConnector (JSON envelope: element 0 = pagination, element 1 = records)."
     },
     {
       "id": "US-009",
