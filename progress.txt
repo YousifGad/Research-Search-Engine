@@ -29,3 +29,10 @@ Done: Added research_connectors/rate_limiter.py (token bucket, capacity=max_requ
 Verified: mypy clean, 12 tests passing
 Notes: time_func/sleep_func are injectable (default time.monotonic/time.sleep); the test FakeClock's sleep advances its own clock so acquire's refill loop terminates. max_requests_per_minute is stored as a public attr so default_for tests can assert the limit. Ready for US-005 (BaseDatasetConnector), which should build rate_limiter default via RateLimiter.default_for(self.source_name).
 ---
+
+## US-005 — Implement BaseDatasetConnector abstract base class
+2026-08-08
+Done: Added research_connectors/base.py (BaseDatasetConnector(ABC): source_name class attr; __init__ defaults limiter to RateLimiter.default_for(self.source_name), holds a requests.Session, injectable sleep_func; three abstractmethods; _request_with_rate_limit acquires a token per attempt and retries 5xx/429/timeout+connection errors 3x with exponential backoff) and tests/test_base.py.
+Verified: mypy clean, 18 tests passing
+Notes: sleep_func is a keyword-only __init__ param (criterion 7 needs injectable backoff sleep; signature list omitted it). _normalize_record's raw_record is dict[str, Any] (bare dict fails mypy strict). Retry exhaustion: run of 429s -> RateLimitExceededError, else APIRequestError; 4xx!=429 raises immediately. Heads-up for US-008 (re3data) and US-010 (eurostat): they parse XML, so their _normalize_record overrides won't match dict[str, Any] cleanly — expect a typing/Liskov note.
+---

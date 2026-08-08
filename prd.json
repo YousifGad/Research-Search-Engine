@@ -91,8 +91,8 @@
         "Tests pass: 'uv run pytest' exits 0"
       ],
       "priority": 5,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Added research_connectors/base.py with BaseDatasetConnector(ABC): class attr source_name: str, __init__(rate_limiter=None, timeout_seconds=30, *, sleep_func=time.sleep) defaulting the limiter to RateLimiter.default_for(self.source_name) and holding a requests.Session. Three abstractmethods (search_datasets, get_dataset_by_id, _normalize_record). _request_with_rate_limit acquires a token per attempt and retries 5xx/429/timeout+connection errors up to _MAX_ATTEMPTS=3 with exponential backoff (_BACKOFF_BASE_SECONDS=0.5, injectable sleep_func); exhausted 429s raise RateLimitExceededError, everything else APIRequestError; 4xx!=429 raises APIRequestError immediately with no retry. Deviations for mypy strict: sleep_func added as keyword-only param (criterion 7 requires injectable backoff sleep but the signature list omitted it); _normalize_record's raw_record typed dict[str, Any] not bare dict (same disallow-any-generics reason as US-002). Note for US-008/US-010: re3data/eurostat parse XML, so their _normalize_record overrides will not take a dict[str, Any] cleanly — expect a Liskov/type note there."
     },
     {
       "id": "US-006",
