@@ -99,3 +99,10 @@ Done: Added AuthenticationRequiredError and AccessRestrictedError to research_co
 Verified: mypy clean (12 files), 84 tests passing (82 prior + 2 new)
 Notes: Neither exception has a call site yet - AuthenticationRequiredError has none anywhere in Phase 2 scope (only downloads are auth-gated per prd.md section 7, and downloads are out of scope), recorded here per the story's explicit instruction so it isn't mistaken for a gap later. AccessRestrictedError's first real call site is US-020 (PhysioNetConnector, restricted-tier records). Next: US-015 (CkanPortalConnector shared base).
 ---
+
+## US-015 — Implement CkanPortalConnector shared base for CKAN portals
+2026-08-09
+Done: Added research_connectors/ckan_portal_connector.py (CkanPortalConnector(BaseDatasetConnector), sibling of base.py) implementing CKAN's package_search/package_show Action API, with _normalize_record mapping the standard CKAN package shape; added fixtures tests/fixtures/ckan_package_search.json and ckan_package_show.json plus tests/test_ckan_portal_connector.py.
+Verified: mypy clean (13 files), 93 tests passing (84 prior + 9 new)
+Notes: source_name is intentionally left unset on CkanPortalConnector (subclasses set it, per US-017 DataGovConnector); portal_base_url likewise. RecordNotFoundError comes from either the base's translated 404 or an explicit success:false body, whichever the portal returns. file_formats is lowercased and de-duplicated while preserving first-seen order. access_level is hardcoded 'open' and doi is hardcoded None at this base-class layer, matching the Phase 2 CKAN-portal scope. Did NOT edit connectors/__init__.py or research_connectors/__init__.py - export surface is US-022. Next: US-016 (SocrataPortalConnector shared base).
+---

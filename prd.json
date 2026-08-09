@@ -69,8 +69,8 @@
         "Tests pass: 'uv run pytest' exits 0"
       ],
       "priority": 15,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Added research_connectors/ckan_portal_connector.py (CkanPortalConnector(BaseDatasetConnector), source_name left unset, portal_base_url: str for subclasses). search_datasets hits package_search (q/rows params, reads result.results); get_dataset_by_id hits package_show (id param), raising RecordNotFoundError on the base's translated 404 or a success:false body. _normalize_record maps id/title/notes/author/license_id/resources[].format/tags[].name/metadata_created/name/organization.title per spec; doi always None, license_verified always False, access_level always 'open'. Fixtures tests/fixtures/ckan_package_search.json and ckan_package_show.json plus tests/test_ckan_portal_connector.py (9 tests) via a minimal _TestCkanConnector subclass. Next: US-016 (SocrataPortalConnector shared base)."
     },
     {
       "id": "US-016",
