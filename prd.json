@@ -106,8 +106,8 @@
         "Tests pass: 'uv run pytest' exits 0"
       ],
       "priority": 17,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Added research_connectors/connectors/data_gov_connector.py (DataGovConnector(CkanPortalConnector), source_name='data_gov', portal_base_url='https://catalog.data.gov', no method bodies - inherits all search/get-by-id/_normalize_record logic from CkanPortalConnector). Added 'data_gov': 60 to RateLimiter._DEFAULT_LIMITS. Fixtures tests/fixtures/data_gov_package_search.json and data_gov_package_show.json intentionally omit license_id to exercise the license_verified-stays-False-when-absent criterion (already guaranteed by CkanPortalConnector hardcoding license_verified=False, but the fixture makes the omission explicit). tests/test_data_gov_connector.py (4 tests) asserts class attributes, subclass relationship, inherited search/get-by-id normalization, and publishing_agency from organization.title. Did NOT edit connectors/__init__.py or research_connectors/__init__.py - export surface is US-022. Next: US-018 (CdcDataConnector)."
     },
     {
       "id": "US-018",

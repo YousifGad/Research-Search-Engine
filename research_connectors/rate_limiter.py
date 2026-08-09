@@ -27,6 +27,7 @@ class RateLimiter:
         "re3data": 30,
         "world_bank": 60,
         "eurostat": 30,
+        "data_gov": 60,
     }
     _FALLBACK_LIMIT = 30
 

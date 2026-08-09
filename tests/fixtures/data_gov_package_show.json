@@ -1,0 +1,23 @@
+{
+  "help": "https://catalog.data.gov/api/3/action/help_show?name=package_show",
+  "success": true,
+  "result": {
+    "id": "b2c3d4e5-0000-0000-0000-000000000002",
+    "name": "national-bridge-inventory",
+    "title": "National Bridge Inventory",
+    "notes": "Structural inspection and condition data for bridges across the United States.",
+    "author": "Federal Highway Administration",
+    "metadata_created": "2022-09-01T00:00:00",
+    "organization": {
+      "title": "Department of Transportation"
+    },
+    "tags": [
+      {"name": "infrastructure"},
+      {"name": "transportation"}
+    ],
+    "resources": [
+      {"format": "CSV", "url": "https://catalog.data.gov/dataset/national-bridge-inventory/resource/1"},
+      {"format": "XML", "url": "https://catalog.data.gov/dataset/national-bridge-inventory/resource/2"}
+    ]
+  }
+}
