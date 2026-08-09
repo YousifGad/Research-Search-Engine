@@ -85,3 +85,10 @@ Done: Added research_connectors/credentials.py (frozen SourceCredentials datacla
 Verified: mypy clean (12 files), 81 tests passing (76 prior + 5 new)
 Notes: Purely additive - rate_limiter/timeout_seconds/sleep_func defaults and meaning unchanged, all Phase 1 connector tests pass unmodified. This begins Phase 2 (prd.json was already updated to the Phase 2 story set US-012..US-022 before this iteration; prd.md is also Phase 2, though CLAUDE.md's prose still describes Phase 1 - prd.json/prd.md are authoritative per the loop rules). Next: US-013 (extend NormalizedDatasetRecord with access_level/spatial_coverage/temporal_coverage/publishing_agency).
 ---
+
+## US-013 — Extend NormalizedDatasetRecord with Phase 2 optional fields
+2026-08-09
+Done: Added access_level (str, default 'open'), spatial_coverage, temporal_coverage, publishing_agency (Optional[str]=None) fields to NormalizedDatasetRecord in research_connectors/schema.py, plus docstring note on access_level semantics; added test_phase2_fields_default_when_unset to tests/test_schema.py.
+Verified: mypy clean (12 files), 82 tests passing (81 prior + 1 new)
+Notes: Purely additive - all Phase 1 connector call sites and tests pass unmodified. access_level intentionally not derived from self.credentials (docstring calls this out explicitly per criterion 3). Next: US-014 (AuthenticationRequiredError and AccessRestrictedError exceptions).
+---

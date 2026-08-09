@@ -47,3 +47,12 @@ def test_list_fields_default_to_independent_empty_lists() -> None:
         assert getattr(second, attr) == []
         # Each instance gets its own list, not a shared class-level default.
         assert getattr(first, attr) is not getattr(second, attr)
+
+
+def test_phase2_fields_default_when_unset() -> None:
+    record = _minimal_record()
+
+    assert record.access_level == "open"
+    assert record.spatial_coverage is None
+    assert record.temporal_coverage is None
+    assert record.publishing_agency is None

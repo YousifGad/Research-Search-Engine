@@ -35,8 +35,8 @@
         "Tests pass: 'uv run pytest' exits 0"
       ],
       "priority": 13,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Added access_level (str, default 'open'), spatial_coverage, temporal_coverage, publishing_agency (all Optional[str]=None) to NormalizedDatasetRecord, plus a docstring note that access_level is set per-record by the connector, not derived from the connector's own credentials/auth state. Added test_phase2_fields_default_when_unset in tests/test_schema.py. Purely additive - no existing call sites touched."
     },
     {
       "id": "US-014",
