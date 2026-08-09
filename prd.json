@@ -89,8 +89,8 @@
         "Tests pass: 'uv run pytest' exits 0"
       ],
       "priority": 16,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Added research_connectors/socrata_portal_connector.py (SocrataPortalConnector(BaseDatasetConnector), portal_base_url: str and app_token: Optional[str]=None for subclasses). __init__ resolves self._app_token from credentials.app_token else self.app_token, and swaps in RateLimiter(120) only when the caller passed no explicit rate_limiter and an app token is present; sleep_func default is only forwarded to super().__init__ when explicitly supplied (never restating 'time.sleep' as a literal), keeping the 'time.sleep only in base.py/rate_limiter.py' consistency test passing. search_datasets/get_dataset_by_id both hit https://api.us.socrata.com/api/catalog/v1 (domains=hostname of portal_base_url), differing only in q/limit vs ids; get_dataset_by_id raises RecordNotFoundError on empty results. _normalize_record maps resource/classification/metadata/link per spec; file_formats hardcoded ['csv','json'], doi always None, license_verified always False, access_level always 'open'. Fixture tests/fixtures/socrata_catalog_search.json and tests/test_socrata_portal_connector.py (12 tests) via a minimal _TestSocrataConnector subclass. Next: US-017 (DataGovConnector)."
     },
     {
       "id": "US-017",

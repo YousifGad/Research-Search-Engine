@@ -1,0 +1,31 @@
+{
+  "results": [
+    {
+      "resource": {
+        "name": "Weekly Provisional Counts of Notifiable Diseases",
+        "id": "x9zy-8abc",
+        "description": "Weekly provisional counts of select notifiable disease conditions reported by state and territorial health departments.",
+        "attribution": "National Notifiable Diseases Surveillance System",
+        "type": "dataset",
+        "updatedAt": "2023-09-01T12:00:00.000Z",
+        "createdAt": "2020-03-15T08:30:00.000Z"
+      },
+      "classification": {
+        "categories": ["Public Health"],
+        "tags": ["disease", "surveillance"],
+        "domain_category": "NNDSS",
+        "domain_tags": ["infectious disease", "surveillance", "public health"],
+        "domain_metadata": []
+      },
+      "metadata": {
+        "domain": "data.cdc.gov",
+        "license": "Public Domain U.S. Government"
+      },
+      "permalink": "https://data.cdc.gov/d/x9zy-8abc",
+      "link": "https://data.cdc.gov/d/x9zy-8abc"
+    }
+  ],
+  "resultSetSize": 1,
+  "timings": {},
+  "results_size": 1
+}
