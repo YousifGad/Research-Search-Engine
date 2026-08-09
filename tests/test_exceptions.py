@@ -3,7 +3,9 @@
 import pytest
 
 from research_connectors.exceptions import (
+    AccessRestrictedError,
     APIRequestError,
+    AuthenticationRequiredError,
     ConnectorError,
     NormalizationError,
     RateLimitExceededError,
@@ -18,6 +20,8 @@ from research_connectors.exceptions import (
         RateLimitExceededError("too many requests"),
         RecordNotFoundError("missing"),
         NormalizationError("bad payload"),
+        AuthenticationRequiredError("token required"),
+        AccessRestrictedError("requires a signed Data Use Agreement"),
     ],
 )
 def test_every_subclass_is_catchable_as_connector_error(

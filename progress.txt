@@ -92,3 +92,10 @@ Done: Added access_level (str, default 'open'), spatial_coverage, temporal_cover
 Verified: mypy clean (12 files), 82 tests passing (81 prior + 1 new)
 Notes: Purely additive - all Phase 1 connector call sites and tests pass unmodified. access_level intentionally not derived from self.credentials (docstring calls this out explicitly per criterion 3). Next: US-014 (AuthenticationRequiredError and AccessRestrictedError exceptions).
 ---
+
+## US-014 — Add AuthenticationRequiredError and AccessRestrictedError
+2026-08-09
+Done: Added AuthenticationRequiredError and AccessRestrictedError to research_connectors/exceptions.py as ConnectorError subclasses; extended tests/test_exceptions.py's parametrized catchable-as-ConnectorError list to cover both.
+Verified: mypy clean (12 files), 84 tests passing (82 prior + 2 new)
+Notes: Neither exception has a call site yet - AuthenticationRequiredError has none anywhere in Phase 2 scope (only downloads are auth-gated per prd.md section 7, and downloads are out of scope), recorded here per the story's explicit instruction so it isn't mistaken for a gap later. AccessRestrictedError's first real call site is US-020 (PhysioNetConnector, restricted-tier records). Next: US-015 (CkanPortalConnector shared base).
+---

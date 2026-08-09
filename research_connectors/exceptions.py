@@ -37,3 +37,16 @@ class RecordNotFoundError(ConnectorError):
 
 class NormalizationError(ConnectorError):
     """A source response could not be mapped into a NormalizedDatasetRecord."""
+
+
+class AuthenticationRequiredError(ConnectorError):
+    """An operation requires credentials that were not supplied."""
+
+
+class AccessRestrictedError(ConnectorError):
+    """Credentials are valid but insufficient for one specific record.
+
+    Raised, for example, when a record requires a signed Data Use Agreement.
+    Unlike :class:`AuthenticationRequiredError`, this is not fixable by
+    supplying a different token.
+    """

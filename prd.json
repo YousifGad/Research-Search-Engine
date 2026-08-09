@@ -51,8 +51,8 @@
         "Tests pass: 'uv run pytest' exits 0"
       ],
       "priority": 14,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Added AuthenticationRequiredError and AccessRestrictedError to research_connectors/exceptions.py (both ConnectorError subclasses, docstring-only bodies matching the existing style). Extended tests/test_exceptions.py's parametrized catchable-as-ConnectorError list with both. Confirmed no Phase 2 connector call sites exist yet for either - AuthenticationRequiredError has no call site because only file downloads are auth-gated per prd.md section 7 and downloads are out of scope; AccessRestrictedError's first call site arrives in US-020 (PhysioNetConnector)."
     },
     {
       "id": "US-015",
