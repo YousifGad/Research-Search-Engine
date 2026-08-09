@@ -78,3 +78,10 @@ Done: research_connectors/__init__.py exports 13 names (schema, base, RateLimite
 Verified: mypy clean (11 files), 76 tests passing
 Notes: Consistency test imports connectors THROUGH the top-level package to exercise the export surface. It checks subclass/unique-source_name, empty __abstractmethods__ + instantiation, and feeds each connector its saved SEARCH fixture (mocked response exposes the fixture as both .content bytes and .json()) asserting well-formed NormalizedDatasetRecords. Search uses query='' so it passes world_bank's/eurostat's client-side name filters. The 'time.sleep' guard rglobs research_connectors/*.py and asserts the containing set == {base.py, rate_limiter.py}. This is the final story — all 11 now pass; PRD complete.
 ---
+
+## US-012 — Add SourceCredentials and wire optional credentials into BaseDatasetConnector
+2026-08-09
+Done: Added research_connectors/credentials.py (frozen SourceCredentials dataclass with token/app_token Optional[str]=None and from_env(source_name) classmethod); added a keyword-only credentials: Optional[SourceCredentials]=None param to BaseDatasetConnector.__init__, stored as self.credentials.
+Verified: mypy clean (12 files), 81 tests passing (76 prior + 5 new)
+Notes: Purely additive - rate_limiter/timeout_seconds/sleep_func defaults and meaning unchanged, all Phase 1 connector tests pass unmodified. This begins Phase 2 (prd.json was already updated to the Phase 2 story set US-012..US-022 before this iteration; prd.md is also Phase 2, though CLAUDE.md's prose still describes Phase 1 - prd.json/prd.md are authoritative per the loop rules). Next: US-013 (extend NormalizedDatasetRecord with access_level/spatial_coverage/temporal_coverage/publishing_agency).
+---

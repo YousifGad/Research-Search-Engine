@@ -7,6 +7,7 @@ import pytest
 import requests
 
 from research_connectors.base import BaseDatasetConnector
+from research_connectors.credentials import SourceCredentials
 from research_connectors.exceptions import APIRequestError, RateLimitExceededError
 from research_connectors.rate_limiter import RateLimiter
 from research_connectors.schema import NormalizedDatasetRecord
@@ -115,3 +116,16 @@ def test_default_rate_limiter_is_built_from_source_name() -> None:
     assert isinstance(connector.rate_limiter, RateLimiter)
     # "dummy" is unregistered, so default_for falls back to 30 req/min.
     assert connector.rate_limiter.max_requests_per_minute == 30
+
+
+def test_credentials_defaults_to_none() -> None:
+    connector = _DummyConnector()
+
+    assert connector.credentials is None
+
+
+def test_credentials_stores_whatever_instance_is_passed_in() -> None:
+    credentials = SourceCredentials(token="t", app_token="a")
+    connector = _DummyConnector(credentials=credentials)
+
+    assert connector.credentials is credentials

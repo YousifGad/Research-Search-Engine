@@ -12,6 +12,7 @@ from typing import Any, Callable, List, Optional
 
 import requests
 
+from .credentials import SourceCredentials
 from .exceptions import APIRequestError, RateLimitExceededError
 from .rate_limiter import RateLimiter
 from .schema import NormalizedDatasetRecord
@@ -28,7 +29,8 @@ class BaseDatasetConnector(ABC):
 
     ``rate_limiter`` defaults to :meth:`RateLimiter.default_for` for this
     connector's :attr:`source_name`. ``sleep_func`` is injectable so tests can
-    exercise the backoff path without waiting in real time.
+    exercise the backoff path without waiting in real time. ``credentials`` is
+    optional auth material a subclass may use; the base class only stores it.
     """
 
     #: Short identifier for the source, e.g. ``"zenodo"``. Set by subclasses.
@@ -45,11 +47,13 @@ class BaseDatasetConnector(ABC):
         timeout_seconds: int = 30,
         *,
         sleep_func: Callable[[float], None] = time.sleep,
+        credentials: Optional[SourceCredentials] = None,
     ) -> None:
         self.rate_limiter = rate_limiter or RateLimiter.default_for(self.source_name)
         self.timeout_seconds = timeout_seconds
         self.session = requests.Session()
         self._sleep = sleep_func
+        self.credentials = credentials
 
     @abstractmethod
     def search_datasets(
