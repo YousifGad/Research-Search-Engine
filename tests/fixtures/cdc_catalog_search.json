@@ -1,0 +1,31 @@
+{
+  "results": [
+    {
+      "resource": {
+        "name": "US County Vaccination Trends",
+        "id": "8xvq-p3r7",
+        "description": "County-level trends in COVID-19 vaccination rates reported by state and territorial health departments.",
+        "attribution": "Centers for Disease Control and Prevention",
+        "type": "dataset",
+        "updatedAt": "2024-01-10T09:15:00.000Z",
+        "createdAt": "2021-04-05T14:00:00.000Z"
+      },
+      "classification": {
+        "categories": ["Public Health"],
+        "tags": ["vaccination", "covid-19"],
+        "domain_category": "COVID-19",
+        "domain_tags": ["vaccination", "covid-19", "county"],
+        "domain_metadata": []
+      },
+      "metadata": {
+        "domain": "data.cdc.gov",
+        "license": "Public Domain U.S. Government"
+      },
+      "permalink": "https://data.cdc.gov/d/8xvq-p3r7",
+      "link": "https://data.cdc.gov/d/8xvq-p3r7"
+    }
+  ],
+  "resultSetSize": 1,
+  "timings": {},
+  "results_size": 1
+}

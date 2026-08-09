@@ -28,6 +28,7 @@ class RateLimiter:
         "world_bank": 60,
         "eurostat": 30,
         "data_gov": 60,
+        "cdc": 30,
     }
     _FALLBACK_LIMIT = 30
 

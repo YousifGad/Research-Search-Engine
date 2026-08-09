@@ -120,3 +120,10 @@ Done: Added research_connectors/connectors/data_gov_connector.py (DataGovConnect
 Verified: mypy clean (15 files), 109 tests passing (105 prior + 4 new)
 Notes: Fixtures intentionally omit license_id to make the "license_verified stays False when license_id absent" criterion explicit (already guaranteed structurally by CkanPortalConnector, which hardcodes license_verified=False regardless of license_id). Did NOT edit connectors/__init__.py or research_connectors/__init__.py - export surface is US-022. Next: US-018 (CdcDataConnector).
 ---
+
+## US-018 — Implement CdcDataConnector
+2026-08-09
+Done: Added research_connectors/connectors/cdc_connector.py (CdcDataConnector(SocrataPortalConnector), source_name='cdc', portal_base_url='https://data.cdc.gov', no methods - fully inherited from SocrataPortalConnector); added 'cdc': 30 to RateLimiter._DEFAULT_LIMITS; fixture tests/fixtures/cdc_catalog_search.json and tests/test_cdc_connector.py.
+Verified: mypy clean (16 files), 114 tests passing (109 prior + 5 new)
+Notes: The 30 req/min is the unauthenticated baseline only - the authed 120 req/min bump is entirely SocrataPortalConnector's generic logic (US-016), not duplicated here. Tests cover class attributes, rate-limiter registry default, search with no app token (registry default applies, no auth header sent), and search with an app token via credentials (120 req/min swap-in plus X-App-Token header). Did NOT edit connectors/__init__.py or research_connectors/__init__.py - export surface is US-022. Next: US-019 (NasaEarthdataConnector).
+---

@@ -122,8 +122,8 @@
         "Tests pass: 'uv run pytest' exits 0"
       ],
       "priority": 18,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Added research_connectors/connectors/cdc_connector.py (CdcDataConnector(SocrataPortalConnector), source_name='cdc', portal_base_url='https://data.cdc.gov', no methods - fully inherited from SocrataPortalConnector). Added 'cdc': 30 to RateLimiter._DEFAULT_LIMITS as the unauthenticated baseline; the authed 120 req/min bump is entirely SocrataPortalConnector's generic logic (US-016), not duplicated here. Fixture tests/fixtures/cdc_catalog_search.json and tests/test_cdc_connector.py (5 tests) cover class attributes, rate-limiter registry default, search returning normalized records with no app token (registry default 30 req/min, no auth header), and search with an app token supplied via credentials (120 req/min swap-in plus X-App-Token header). Did NOT edit connectors/__init__.py or research_connectors/__init__.py - export surface is US-022. Next: US-019 (NasaEarthdataConnector)."
     },
     {
       "id": "US-019",
