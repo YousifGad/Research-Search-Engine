@@ -1,10 +1,14 @@
 """Cross-connector consistency tests.
 
-Proves the five connectors share one shape: each is a fully-implemented
+Proves the ten connectors share one shape: each is a fully-implemented
 :class:`BaseDatasetConnector` subclass with a unique source name, and each
 normalizes its saved sample response into :class:`NormalizedDatasetRecord`
-instances. Also guards the core design constraint that throttling and retry
-logic live only in ``base.py`` and ``rate_limiter.py``.
+instances (with credentials=None, proving unauthenticated mode works and
+license_verified never comes back True in Phase 1/2). Also guards the core
+design constraint that throttling and retry logic live only in ``base.py``
+and ``rate_limiter.py``, and that the two shared portal base classes
+(``CkanPortalConnector``, ``SocrataPortalConnector``) are actually reused by
+their Phase 2 subclasses rather than duplicated.
 """
 
 import json
@@ -17,9 +21,16 @@ import requests
 
 from research_connectors import (
     BaseDatasetConnector,
+    CdcDataConnector,
+    CkanPortalConnector,
+    DataGovConnector,
     EurostatConnector,
     HarvardDataverseConnector,
+    NasaEarthdataConnector,
+    OpenMlConnector,
+    PhysioNetConnector,
     Re3dataConnector,
+    SocrataPortalConnector,
     WorldBankConnector,
     ZenodoConnector,
 )
@@ -36,6 +47,11 @@ CONNECTOR_FIXTURES: List[Tuple[Type[BaseDatasetConnector], str]] = [
     (Re3dataConnector, "re3data_repositories.xml"),
     (WorldBankConnector, "world_bank_search.json"),
     (EurostatConnector, "eurostat_dataflows.xml"),
+    (DataGovConnector, "data_gov_package_search.json"),
+    (CdcDataConnector, "cdc_catalog_search.json"),
+    (NasaEarthdataConnector, "nasa_collections_search.json"),
+    (PhysioNetConnector, "physionet_projects_search.json"),
+    (OpenMlConnector, "openml_data_list.json"),
 ]
 
 CONNECTOR_CLASSES: List[Type[BaseDatasetConnector]] = [
@@ -59,9 +75,11 @@ def _fixture_response(name: str) -> mock.Mock:
 def _connector(
     cls: Type[BaseDatasetConnector], response: mock.Mock
 ) -> BaseDatasetConnector:
-    """Instantiate ``cls`` with a mocked session and a no-op rate limiter."""
+    """Instantiate ``cls`` unauthenticated, with a mocked session/rate limiter."""
     connector = cls(
-        rate_limiter=mock.Mock(spec=RateLimiter), sleep_func=lambda s: None
+        rate_limiter=mock.Mock(spec=RateLimiter),
+        sleep_func=lambda s: None,
+        credentials=None,
     )
     connector.session = mock.Mock(spec=requests.Session)
     connector.session.request = mock.Mock(return_value=response)
@@ -115,3 +133,15 @@ def test_time_sleep_only_defined_in_base_and_rate_limiter() -> None:
         if "time.sleep" in path.read_text()
     }
     assert offenders == {"base.py", "rate_limiter.py"}
+
+
+def test_portal_backed_connectors_reuse_the_shared_portal_base_classes() -> None:
+    assert issubclass(DataGovConnector, CkanPortalConnector)
+    assert issubclass(CdcDataConnector, SocrataPortalConnector)
+
+
+def test_no_fixture_produces_a_record_claiming_a_verified_license() -> None:
+    for cls, fixture in CONNECTOR_FIXTURES:
+        connector = _connector(cls, _fixture_response(fixture))
+        for record in connector.search_datasets(""):
+            assert record.license_verified is False

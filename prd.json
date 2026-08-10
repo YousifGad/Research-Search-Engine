@@ -201,8 +201,8 @@
         "Tests pass: 'uv run pytest' exits 0"
       ],
       "priority": 22,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Extended research_connectors/__init__.py and connectors/__init__.py to export all Phase 2 names (SourceCredentials, CkanPortalConnector, SocrataPortalConnector, AuthenticationRequiredError, AccessRestrictedError, and the 5 new connectors); extended tests/test_connector_consistency.py CONNECTOR_FIXTURES to all 10 connectors (existing subclass/instantiable/wellformed-record parametrized tests now cover all 10 automatically) plus two new tests: portal-subclass assertions (DataGovConnector<CkanPortalConnector, CdcDataConnector<SocrataPortalConnector) and a license_verified-never-True sweep across all 10 fixtures. _connector() now passes credentials=None explicitly per the story wording. This is the final Phase 2 story - all 22 now pass."
     }
   ]
 }

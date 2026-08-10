@@ -148,3 +148,10 @@ Done: Added research_connectors/connectors/openml_connector.py (OpenMlConnector(
 Verified: mypy clean (19 files), 143 tests passing (134 prior + 9 new)
 Notes: _normalize_record resolves source_record_id from 'id' (description shape) or 'did' (list-item shape), giving both input paths one normalization code path per the story. doi is always None (OpenML assigns none), license_verified is always False and access_level is left at the schema default 'open' (OpenML licenses are user-supplied and unreliable). List-item fixtures omit description/licence/creator/tags/upload_date to match the real leaner list shape and exercise the None/[] defaults. Did NOT edit connectors/__init__.py or research_connectors/__init__.py - export surface is US-022. Next: US-022 (export Phase 2 public API + extend cross-connector consistency test) - the final story.
 ---
+
+## US-022 — Export Phase 2 public API and extend cross-connector consistency test
+2026-08-10
+Done: research_connectors/__init__.py now exports SourceCredentials, CkanPortalConnector, SocrataPortalConnector, AuthenticationRequiredError, AccessRestrictedError, and the 5 Phase 2 connectors (15 new/existing names total, __all__ updated); connectors/__init__.py exports all 10 connector classes; tests/test_connector_consistency.py's CONNECTOR_FIXTURES list extended to all 10 (existing subclass/instantiable/wellformed-record tests now parametrize over all 10 automatically), plus two new tests: portal-subclass assertions and a license_verified-never-True sweep.
+Verified: mypy clean (19 files), 155 tests passing (143 prior + 12 new)
+Notes: _connector() test helper now passes credentials=None explicitly (previously relied on the default) per the story's exact wording. This is the final story in prd.json - all 22 user stories now pass. PRD complete.
+---
