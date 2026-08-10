@@ -1,0 +1,15 @@
+{
+  "slug": "mimic-iv-demo",
+  "title": "MIMIC-IV Clinical Database Demo",
+  "abstract": "A demo subset of the MIMIC-IV clinical database, freely available for review and testing.",
+  "authors": "Alistair Johnson, Tom Pollard, Roger Mark",
+  "doi": "10.13026/dp1f-ex47",
+  "license": {
+    "slug": "odc-by-1-0",
+    "name": "Open Data Commons Attribution License v1.0"
+  },
+  "keywords": ["clinical", "critical care", "demo"],
+  "publish_datetime": "2023-01-01T00:00:00Z",
+  "version": "2.2",
+  "is_restricted": false
+}

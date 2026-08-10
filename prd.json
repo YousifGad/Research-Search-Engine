@@ -163,8 +163,8 @@
         "Tests pass: 'uv run pytest' exits 0"
       ],
       "priority": 20,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Added research_connectors/connectors/physionet_connector.py (PhysioNetConnector(BaseDatasetConnector), source_name='physionet') hitting the published-projects list endpoint for search (q param, client-side title-substring filter mirroring world_bank/eurostat, both tiers unfiltered) and the per-slug endpoint for get-by-id. get_dataset_by_id raises RecordNotFoundError on the base's translated 404 and AccessRestrictedError when the fetched record's is_restricted is true (search never raises this, only flags via access_level). _normalize_record maps slug/title/abstract/authors(comma-split+stripped)/doi/license.slug-or-name/keywords/publish_datetime/version-based url (with slug-only fallback) per spec; access_level 'credentialed' when is_restricted else 'open'; file_formats always []; license_verified always False even though license.slug looks structured. Added 'physionet': 20 to RateLimiter._DEFAULT_LIMITS. Fixtures tests/fixtures/physionet_projects_search.json (one open + one restricted project) and physionet_project.json, plus tests/test_physionet_connector.py (12 tests) covering search params/both-tiers/filtering, get-by-id success/404/restricted, normalization field mapping, the version-absent URL fallback, and NormalizationError on a mapping failure. Did NOT edit connectors/__init__.py or research_connectors/__init__.py - export surface is US-022. Next: US-021 (OpenMlConnector)."
     },
     {
       "id": "US-021",

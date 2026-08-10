@@ -30,6 +30,7 @@ class RateLimiter:
         "data_gov": 60,
         "cdc": 30,
         "nasa_earthdata": 30,
+        "physionet": 20,
     }
     _FALLBACK_LIMIT = 30
 
