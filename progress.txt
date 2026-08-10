@@ -141,3 +141,10 @@ Done: Added research_connectors/connectors/physionet_connector.py (PhysioNetConn
 Verified: mypy clean (18 files), 134 tests passing (122 prior + 12 new)
 Notes: search_datasets never raises AccessRestrictedError - it only flags restricted projects via access_level='credentialed', matching the story's "surface, don't hide" resolution of prd.md's open question. get_dataset_by_id checks is_restricted before normalizing and raises AccessRestrictedError instead of returning a record, since a signed Data Use Agreement can't be satisfied by any credentials object. license_verified stays False even though license.slug looks structured, per the project's convention that license verification is a downstream step. Did NOT edit connectors/__init__.py or research_connectors/__init__.py - export surface is US-022. Next: US-021 (OpenMlConnector).
 ---
+
+## US-021 — Implement OpenMlConnector
+2026-08-10
+Done: Added research_connectors/connectors/openml_connector.py (OpenMlConnector(BaseDatasetConnector), source_name='openml') using the data/list endpoint for search (data_name param, truncated to max_results) and data/{id} for get-by-id (unwraps data_set_description before normalizing); added 'openml': 60 to RateLimiter._DEFAULT_LIMITS; fixtures tests/fixtures/openml_data_list.json + openml_data_description.json and tests/test_openml_connector.py.
+Verified: mypy clean (19 files), 143 tests passing (134 prior + 9 new)
+Notes: _normalize_record resolves source_record_id from 'id' (description shape) or 'did' (list-item shape), giving both input paths one normalization code path per the story. doi is always None (OpenML assigns none), license_verified is always False and access_level is left at the schema default 'open' (OpenML licenses are user-supplied and unreliable). List-item fixtures omit description/licence/creator/tags/upload_date to match the real leaner list shape and exercise the None/[] defaults. Did NOT edit connectors/__init__.py or research_connectors/__init__.py - export surface is US-022. Next: US-022 (export Phase 2 public API + extend cross-connector consistency test) - the final story.
+---

@@ -182,8 +182,8 @@
         "Tests pass: 'uv run pytest' exits 0"
       ],
       "priority": 21,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Added research_connectors/connectors/openml_connector.py (OpenMlConnector(BaseDatasetConnector), source_name='openml') hitting the data/list endpoint for search (data_name param, truncated to max_results, no client-side filtering since data_name is a real server-side param) and data/{id} for get-by-id, unwrapping data_set_description before normalizing. _normalize_record resolves source_record_id from 'id' (description shape) or 'did' (list-item shape) so both input shapes normalize through one code path; maps name/description/creator(comma-split)/licence/format(lowercased single-element list)/tags/upload_date per spec; doi always None, license_verified always False, access_level left at the schema default 'open'. Added 'openml': 60 to RateLimiter._DEFAULT_LIMITS. Fixtures tests/fixtures/openml_data_list.json (two list items, no description/licence/creator/tags/upload_date, matching the real API's leaner list-item shape) and openml_data_description.json, plus tests/test_openml_connector.py (9 tests) covering search params/truncation/field mapping, get-by-id success/404, the id-vs-did fallback, and NormalizationError on a mapping failure. Did NOT edit connectors/__init__.py or research_connectors/__init__.py - export surface is US-022. Next: US-022 (export Phase 2 public API + extend cross-connector consistency test) - the final story."
     },
     {
       "id": "US-022",

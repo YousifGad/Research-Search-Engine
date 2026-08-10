@@ -31,6 +31,7 @@ class RateLimiter:
         "cdc": 30,
         "nasa_earthdata": 30,
         "physionet": 20,
+        "openml": 60,
     }
     _FALLBACK_LIMIT = 30
 
