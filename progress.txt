@@ -127,3 +127,10 @@ Done: Added research_connectors/connectors/cdc_connector.py (CdcDataConnector(So
 Verified: mypy clean (16 files), 114 tests passing (109 prior + 5 new)
 Notes: The 30 req/min is the unauthenticated baseline only - the authed 120 req/min bump is entirely SocrataPortalConnector's generic logic (US-016), not duplicated here. Tests cover class attributes, rate-limiter registry default, search with no app token (registry default applies, no auth header sent), and search with an app token via credentials (120 req/min swap-in plus X-App-Token header). Did NOT edit connectors/__init__.py or research_connectors/__init__.py - export surface is US-022. Next: US-019 (NasaEarthdataConnector).
 ---
+
+## US-019 — Implement NasaEarthdataConnector
+2026-08-10
+Done: Added research_connectors/connectors/nasa_earthdata_connector.py (NasaEarthdataConnector(BaseDatasetConnector), source_name='nasa_earthdata') using CMR's collections.json endpoint for both search (keyword/page_size) and get-by-id (concept_id), with full field mapping including access_level derived from restriction_flag; added 'nasa_earthdata': 30 to RateLimiter._DEFAULT_LIMITS; fixtures tests/fixtures/nasa_collections_search.json + nasa_collection.json and tests/test_nasa_earthdata_connector.py.
+Verified: mypy clean (17 files), 122 tests passing (114 prior + 8 new)
+Notes: CMR returns collections not granules - collections are the dataset-level unit, resolving prd.md's open question per the story. get_dataset_by_id never raises an auth exception: CMR search/metadata is always open, only file download needs Earthdata Login (out of scope), so restricted collections are fully returned with access_level='registration_required'. The restricted fixture entry intentionally omits links/time_end/doi to exercise the fallback concept-page URL and the None temporal_coverage/spatial_coverage/doi branches. Did NOT edit connectors/__init__.py or research_connectors/__init__.py - export surface is US-022. Next: US-020 (PhysioNetConnector).
+---

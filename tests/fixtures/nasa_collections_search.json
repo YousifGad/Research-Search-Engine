@@ -1,0 +1,37 @@
+{
+  "feed": {
+    "updated": "2024-01-01T00:00:00.000Z",
+    "id": "https://cmr.earthdata.nasa.gov:443/search/collections.json",
+    "title": "ECHO dataset metadata",
+    "entry": [
+      {
+        "id": "C1200196931-SCIOPS",
+        "title": "MODIS/Terra Sea Ice Extent 5-Min L2 Swath 1km",
+        "summary": "This dataset provides sea ice extent derived from MODIS/Terra observations.",
+        "data_center": "SCIOPS",
+        "links": [
+          {
+            "rel": "http://esipfed.org/ns/fedsearch/1.1/data#",
+            "href": "https://example.com/data/C1200196931-SCIOPS"
+          }
+        ],
+        "time_start": "2000-02-24T00:00:00.000Z",
+        "time_end": "2020-12-31T23:59:59.000Z",
+        "boxes": ["-90 -180 90 180"],
+        "doi": {
+          "doi": "10.5067/MODIS/MOD29.061",
+          "authority": "https://doi.org"
+        }
+      },
+      {
+        "id": "C1600000000-LARC",
+        "title": "Restricted Aerosol Optical Depth Collection",
+        "summary": "Restricted-access aerosol dataset requiring Earthdata Login approval.",
+        "data_center": "LARC",
+        "links": [],
+        "time_start": "2010-01-01T00:00:00.000Z",
+        "restriction_flag": 1.0
+      }
+    ]
+  }
+}

@@ -29,6 +29,7 @@ class RateLimiter:
         "eurostat": 30,
         "data_gov": 60,
         "cdc": 30,
+        "nasa_earthdata": 30,
     }
     _FALLBACK_LIMIT = 30
 

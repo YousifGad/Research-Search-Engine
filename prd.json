@@ -143,8 +143,8 @@
         "Tests pass: 'uv run pytest' exits 0"
       ],
       "priority": 19,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Added research_connectors/connectors/nasa_earthdata_connector.py (NasaEarthdataConnector(BaseDatasetConnector), source_name='nasa_earthdata') hitting CMR's collections.json search endpoint for both search (keyword/page_size) and get-by-id (concept_id), using collections as the dataset-level unit per the story's resolution of the granule-vs-collection open question. _normalize_record maps id/title/summary/data_center/links[0].href (fallback to the concept landing page)/time_start/time_end/boxes[0]/doi.doi per spec; access_level is 'registration_required' only when restriction_flag is truthy, else 'open', and get_dataset_by_id never raises an auth exception since CMR search/metadata itself is unauthenticated. license is always None, license_verified always False, file_formats always []. Added 'nasa_earthdata': 30 to RateLimiter._DEFAULT_LIMITS. Fixtures tests/fixtures/nasa_collections_search.json (one open + one restricted entry, the restricted one lacking links/time_end/doi to exercise the fallback-URL and None-coverage/doi branches) and nasa_collection.json, plus tests/test_nasa_earthdata_connector.py (8 tests). Did NOT edit connectors/__init__.py or research_connectors/__init__.py - export surface is US-022. Next: US-020 (PhysioNetConnector)."
     },
     {
       "id": "US-020",
