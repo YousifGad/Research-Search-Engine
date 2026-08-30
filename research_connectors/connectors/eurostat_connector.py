@@ -14,6 +14,7 @@ from typing import Any, List, Optional
 
 from ..base import BaseDatasetConnector
 from ..exceptions import NormalizationError, RecordNotFoundError
+from ..query import joined_text, search_candidates
 from ..schema import NormalizedDatasetRecord
 
 
@@ -49,20 +50,33 @@ class EurostatConnector(BaseDatasetConnector):
     ) -> List[NormalizedDatasetRecord]:
         """Search Eurostat dataflows for ``query``.
 
-        The SDMX dataflow endpoint returns the whole catalogue with no free-text
-        search, so dataflows are filtered client-side by a case-insensitive match
-        of ``query`` against each dataflow name, then truncated to
-        ``max_results``.
+        The SDMX dataflow endpoint returns the whole catalogue with no
+        free-text search, so dataflows are ranked client-side on how many
+        query terms each one's name and description carries. The response is
+        the entire catalogue, so the scan window is never the limiting factor
+        here — an empty result means nothing in Eurostat matches.
         """
         response = self._request_with_rate_limit("GET", self._SEARCH_URL)
         dataflows = self._parse_dataflows(response.content)
-        needle = query.lower()
-        matches = [
-            dataflow
-            for dataflow in dataflows
-            if needle in (dataflow.get("name") or "").lower()
-        ]
-        return [self._normalize_record(dataflow) for dataflow in matches[:max_results]]
+        found = search_candidates(
+            dataflows,
+            query,
+            lambda dataflow: joined_text(
+                dataflow.get("name"), dataflow.get("description")
+            ),
+            max_results=max_results,
+        )
+        records = [self._normalize_record(dataflow) for dataflow in found.ranked]
+        return self._note_search(
+            query,
+            records,
+            strategy="client",
+            candidates_scanned=found.scanned,
+            corpus_size=found.scanned,
+            matches_before_truncation=found.matches,
+            partial_matches=found.partial_matches,
+            detail=f"terms={found.terms}",
+        )
 
     def get_dataset_by_id(self, source_record_id: str) -> NormalizedDatasetRecord:
         """Fetch a single Eurostat dataflow by its dataset code.

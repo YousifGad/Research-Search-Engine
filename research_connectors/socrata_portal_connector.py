@@ -53,11 +53,21 @@ class SocrataPortalConnector(BaseDatasetConnector):
     def search_datasets(
         self, query: str, max_results: int = 25
     ) -> List[NormalizedDatasetRecord]:
-        """Search the portal's Discovery API for ``query``."""
+        """Search the portal's Discovery API for ``query``.
+
+        Socrata's Discovery API ORs the query terms and ranks by relevance, so
+        a long query widens rather than narrows the result set.
+        """
         results = self._discover(
             {"domains": self._domain, "q": query, "limit": max_results}
         )
-        return [self._normalize_record(item) for item in results]
+        records = [self._normalize_record(item) for item in results]
+        return self._note_search(
+            query,
+            records,
+            strategy="server",
+            detail="Socrata Discovery ORs query terms and ranks by relevance",
+        )
 
     def get_dataset_by_id(self, source_record_id: str) -> NormalizedDatasetRecord:
         """Fetch a single dataset, raising when the Discovery API returns none."""
@@ -77,7 +87,7 @@ class SocrataPortalConnector(BaseDatasetConnector):
         if self._app_token:
             kwargs["headers"] = {"X-App-Token": self._app_token}
         response = self._request_with_rate_limit("GET", _DISCOVERY_URL, **kwargs)
-        results: List[dict[str, Any]] = response.json()["results"]
+        results: List[dict[str, Any]] = self._parse_json(response)["results"]
         return results
 
     def _normalize_record(

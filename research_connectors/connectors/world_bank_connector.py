@@ -7,10 +7,11 @@ live here; all HTTP mechanics — rate limiting, retries, and backoff — are
 inherited from :class:`BaseDatasetConnector`.
 """
 
-from typing import Any, List
+from typing import Any, List, Tuple
 
 from ..base import BaseDatasetConnector
 from ..exceptions import NormalizationError, RecordNotFoundError
+from ..query import joined_text, search_candidates
 from ..schema import NormalizedDatasetRecord
 
 
@@ -23,26 +24,47 @@ class WorldBankConnector(BaseDatasetConnector):
     _BASE_URL = "https://api.worldbank.org/v2/indicator"
     #: Canonical human-facing indicator page, formatted with the indicator id.
     _LANDING_URL = "https://data.worldbank.org/indicator/{id}"
+    #: Indicators fetched per search. The catalogue runs to roughly 30,000
+    #: indicators and the API caps a page at 20,000, so one page cannot cover
+    #: it; ``search_datasets`` reports the shortfall rather than hiding it.
+    #: This is deliberately independent of ``max_results`` — the size of the
+    #: window searched must not depend on how many results a caller wants.
+    _SCAN_PAGE_SIZE = 20000
 
     def search_datasets(
         self, query: str, max_results: int = 25
     ) -> List[NormalizedDatasetRecord]:
         """Search World Bank indicators for ``query``.
 
-        The indicator endpoint has no free-text search, so up to
-        ``max_results`` indicators are fetched and filtered client-side by a
-        case-insensitive match of ``query`` against each indicator name.
+        The indicator endpoint has no free-text search, so a wide page of
+        indicators is fetched and ranked client-side on how many query terms
+        each indicator name and description carries.
         """
         response = self._request_with_rate_limit(
-            "GET", self._BASE_URL, params={"format": "json", "per_page": max_results}
+            "GET",
+            self._BASE_URL,
+            params={"format": "json", "per_page": self._SCAN_PAGE_SIZE},
         )
-        records = self._parse_envelope(response.json())
-        needle = query.lower()
-        return [
-            self._normalize_record(record)
-            for record in records
-            if needle in (record.get("name") or "").lower()
-        ]
+        indicators, corpus_size = self._parse_envelope(self._parse_json(response))
+        found = search_candidates(
+            indicators,
+            query,
+            lambda indicator: joined_text(
+                indicator.get("name"), indicator.get("sourceNote")
+            ),
+            max_results=max_results,
+        )
+        records = [self._normalize_record(record) for record in found.ranked]
+        return self._note_search(
+            query,
+            records,
+            strategy="client",
+            candidates_scanned=found.scanned,
+            corpus_size=corpus_size,
+            matches_before_truncation=found.matches,
+            partial_matches=found.partial_matches,
+            detail=f"terms={found.terms}",
+        )
 
     def get_dataset_by_id(self, source_record_id: str) -> NormalizedDatasetRecord:
         """Fetch a single World Bank indicator by its indicator code.
@@ -54,25 +76,29 @@ class WorldBankConnector(BaseDatasetConnector):
         response = self._request_with_rate_limit(
             "GET", url, params={"format": "json"}
         )
-        records = self._parse_envelope(response.json())
+        records, _ = self._parse_envelope(self._parse_json(response))
         if not records:
             raise RecordNotFoundError(
                 f"{self.source_name} record {source_record_id!r} not found"
             )
         return self._normalize_record(records[0])
 
-    def _parse_envelope(self, payload: Any) -> List[dict[str, Any]]:
-        """Return the record list from a World Bank envelope response.
+    def _parse_envelope(self, payload: Any) -> Tuple[List[dict[str, Any]], int]:
+        """Return the record list and the catalogue total from an envelope.
 
         The response is a two-element array whose element 0 is pagination
-        metadata and element 1 is the record list. Returns an empty list when
-        the record list is absent (e.g. an error envelope with only element 0).
+        metadata — including ``total``, the full catalogue size, which is what
+        tells a caller whether one page covered everything — and element 1 is
+        the record list. Returns an empty list when the record list is absent
+        (e.g. an error envelope with only element 0).
         """
         if isinstance(payload, list) and len(payload) >= 2:
             records = payload[1]
             if isinstance(records, list):
-                return records
-        return []
+                metadata = payload[0] if isinstance(payload[0], dict) else {}
+                total = metadata.get("total")
+                return records, int(total) if total is not None else len(records)
+        return [], 0
 
     def _normalize_record(
         self, raw_record: dict[str, Any]
@@ -96,7 +122,9 @@ class WorldBankConnector(BaseDatasetConnector):
                 url=self._LANDING_URL.format(id=raw_record["id"]),
                 date_published=None,
                 subjects=[
-                    topic["value"] for topic in raw_record.get("topics", [])
+                    topic["value"]
+                    for topic in raw_record.get("topics", [])
+                    if "value" in topic
                 ],
                 file_formats=["json"],
                 raw_metadata=raw_record,

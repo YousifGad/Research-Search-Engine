@@ -35,15 +35,25 @@ class Re3dataConnector(BaseDatasetConnector):
     ) -> List[NormalizedDatasetRecord]:
         """Search re3data repositories for ``query``.
 
-        Results are truncated to ``max_results`` after parsing.
+        re3data ANDs every term in ``query``, so a long query narrows sharply:
+        ``student`` returns repositories while ``student athlete academic
+        performance`` returns none. Results are truncated to ``max_results``
+        after parsing.
         """
         response = self._request_with_rate_limit(
             "GET", self._SEARCH_URL, params={"query": query}
         )
         repositories = self._parse_repositories(response.content)
-        return [
+        records = [
             self._normalize_record(repo) for repo in repositories[:max_results]
         ]
+        return self._note_search(
+            query,
+            records,
+            strategy="server",
+            matches_before_truncation=len(repositories),
+            detail="re3data ANDs every query term",
+        )
 
     def get_dataset_by_id(self, source_record_id: str) -> NormalizedDatasetRecord:
         """Fetch a single re3data repository by its re3data id.
@@ -62,19 +72,36 @@ class Re3dataConnector(BaseDatasetConnector):
         return self._normalize_record(self._parse_single_repository(response.content))
 
     def _parse_xml(self, payload: bytes) -> ET.Element:
-        """Parse a raw XML payload, translating parse errors."""
+        """Parse a raw XML payload, translating parse errors.
+
+        The search endpoint answers with unprefixed tags, but the
+        single-repository endpoint answers with every tag namespaced under
+        ``r3d:``. Namespaces are stripped from every tag on the parsed tree so
+        the same unprefixed lookups (``findtext("id")``, etc.) work against
+        both.
+        """
         try:
-            return ET.fromstring(payload)
+            root = ET.fromstring(payload)
         except ET.ParseError as exc:
             raise NormalizationError(
                 f"{self.source_name}: could not parse XML response: {exc}"
             ) from exc
+        for element in root.iter():
+            if "}" in element.tag:
+                element.tag = element.tag.split("}", 1)[1]
+        return root
 
     def _parse_repository(self, element: ET.Element) -> dict[str, Any]:
-        """Extract a single ``<repository>`` element into a plain dict."""
+        """Extract a single ``<repository>`` element into a plain dict.
+
+        The search endpoint's ``<repository>`` elements use ``id``/``name``;
+        the single-repository endpoint's use the re3data schema's
+        ``re3data.orgIdentifier``/``repositoryName`` instead. Both are checked
+        so either response shape normalizes the same way.
+        """
         return {
-            "id": element.findtext("id"),
-            "name": element.findtext("name"),
+            "id": element.findtext("id") or element.findtext("re3data.orgIdentifier"),
+            "name": element.findtext("name") or element.findtext("repositoryName"),
             "description": element.findtext("description"),
             "repositoryURL": element.findtext("repositoryURL"),
             "subjects": [

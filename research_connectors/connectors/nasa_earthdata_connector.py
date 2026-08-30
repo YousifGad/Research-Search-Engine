@@ -28,14 +28,25 @@ class NasaEarthdataConnector(BaseDatasetConnector):
     def search_datasets(
         self, query: str, max_results: int = 25
     ) -> List[NormalizedDatasetRecord]:
-        """Search CMR collections for ``query``."""
+        """Search CMR collections for ``query``.
+
+        CMR's ``keyword`` parameter ANDs its terms, so a multi-word query
+        narrows hard and an empty result usually means the phrase, not the
+        subject, is unmatched.
+        """
         response = self._request_with_rate_limit(
             "GET",
             self._BASE_URL,
             params={"keyword": query, "page_size": max_results},
         )
-        entries = response.json().get("feed", {}).get("entry", [])
-        return [self._normalize_record(entry) for entry in entries]
+        entries = self._parse_json(response).get("feed", {}).get("entry", [])
+        records = [self._normalize_record(entry) for entry in entries]
+        return self._note_search(
+            query,
+            records,
+            strategy="server",
+            detail="CMR ANDs every keyword term",
+        )
 
     def get_dataset_by_id(self, source_record_id: str) -> NormalizedDatasetRecord:
         """Fetch a single CMR collection by its concept id.
@@ -46,7 +57,7 @@ class NasaEarthdataConnector(BaseDatasetConnector):
         response = self._request_with_rate_limit(
             "GET", self._BASE_URL, params={"concept_id": source_record_id}
         )
-        entries = response.json().get("feed", {}).get("entry", [])
+        entries = self._parse_json(response).get("feed", {}).get("entry", [])
         if not entries:
             raise RecordNotFoundError(
                 f"{self.source_name} record {source_record_id!r} not found"

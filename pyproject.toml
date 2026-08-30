@@ -11,13 +11,9 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "pytest",
     "mypy",
 ]
 
 [tool.mypy]
 strict = true
 files = ["research_connectors"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]

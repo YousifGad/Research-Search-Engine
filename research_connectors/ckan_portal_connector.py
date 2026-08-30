@@ -3,7 +3,11 @@
 Only CKAN's Action API request building and response mapping live here. All
 HTTP mechanics — rate limiting, retries, and backoff — are inherited from
 :class:`BaseDatasetConnector`. Subclasses set :attr:`source_name` and
-:attr:`portal_base_url` only; see e.g. ``DataGovConnector``.
+:attr:`portal_base_url` only.
+
+data.gov used to be the reference subclass; it has since retired its CKAN
+Action API, so ``DataGovConnector`` targets the DCAT-US Catalog API directly
+and this class now serves other CKAN-backed portals.
 """
 
 from typing import Any, List
@@ -22,14 +26,27 @@ class CkanPortalConnector(BaseDatasetConnector):
     def search_datasets(
         self, query: str, max_results: int = 25
     ) -> List[NormalizedDatasetRecord]:
-        """Search the portal's ``package_search`` action for ``query``."""
+        """Search the portal's ``package_search`` action for ``query``.
+
+        CKAN's Solr-backed search ORs the query terms and ranks by relevance.
+        """
         response = self._request_with_rate_limit(
             "GET",
             f"{self.portal_base_url}/api/3/action/package_search",
             params={"q": query, "rows": max_results},
         )
-        results = response.json()["result"]["results"]
-        return [self._normalize_record(package) for package in results]
+        result = self._parse_json(response)["result"]
+        records = [
+            self._normalize_record(package) for package in result["results"]
+        ]
+        total = result.get("count")
+        return self._note_search(
+            query,
+            records,
+            strategy="server",
+            matches_before_truncation=total if isinstance(total, int) else None,
+            detail="CKAN ORs query terms and ranks by relevance",
+        )
 
     def get_dataset_by_id(self, source_record_id: str) -> NormalizedDatasetRecord:
         """Fetch a single package, raising on a missing or failed lookup."""
@@ -45,7 +62,7 @@ class CkanPortalConnector(BaseDatasetConnector):
                     f"{self.source_name} record {source_record_id!r} not found"
                 ) from exc
             raise
-        payload = response.json()
+        payload = self._parse_json(response)
         if not payload.get("success", False):
             raise RecordNotFoundError(
                 f"{self.source_name} record {source_record_id!r} not found"

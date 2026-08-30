@@ -23,14 +23,33 @@ class ZenodoConnector(BaseDatasetConnector):
     def search_datasets(
         self, query: str, max_results: int = 25
     ) -> List[NormalizedDatasetRecord]:
-        """Search Zenodo records of type ``dataset`` for ``query``."""
+        """Search Zenodo records of type ``dataset`` for ``query``.
+
+        Zenodo ORs the query terms across all metadata fields, so a record
+        matching a single common term still ranks in; ``sort=bestmatch`` is
+        sent explicitly so relevance ordering does not depend on the
+        server-side default.
+        """
         response = self._request_with_rate_limit(
             "GET",
             self._BASE_URL,
-            params={"q": query, "size": max_results, "type": "dataset"},
+            params={
+                "q": query,
+                "size": max_results,
+                "type": "dataset",
+                "sort": "bestmatch",
+            },
         )
-        hits = response.json().get("hits", {}).get("hits", [])
-        return [self._normalize_record(hit) for hit in hits]
+        payload = self._parse_json(response).get("hits", {})
+        records = [self._normalize_record(hit) for hit in payload.get("hits", [])]
+        total = payload.get("total")
+        return self._note_search(
+            query,
+            records,
+            strategy="server",
+            matches_before_truncation=total if isinstance(total, int) else None,
+            detail="Zenodo ORs query terms across all metadata fields",
+        )
 
     def get_dataset_by_id(self, source_record_id: str) -> NormalizedDatasetRecord:
         """Fetch a single Zenodo record, raising on a missing record."""
@@ -43,7 +62,7 @@ class ZenodoConnector(BaseDatasetConnector):
                     f"{self.source_name} record {source_record_id!r} not found"
                 ) from exc
             raise
-        return self._normalize_record(response.json())
+        return self._normalize_record(self._parse_json(response))
 
     def _normalize_record(
         self, raw_record: dict[str, Any]
@@ -68,11 +87,13 @@ class ZenodoConnector(BaseDatasetConnector):
                 doi=raw_record.get("doi"),
                 license=license_info.get("id"),
                 license_verified=False,
-                url=raw_record["links"]["html"],
+                url=raw_record["links"]["self_html"],
                 date_published=metadata.get("publication_date"),
                 subjects=list(metadata.get("keywords", [])),
                 file_formats=[
-                    file["type"] for file in raw_record.get("files", [])
+                    key.rsplit(".", 1)[1].lower()
+                    for file in raw_record.get("files", [])
+                    if "." in (key := file.get("key", ""))
                 ],
                 raw_metadata=raw_record,
             )
